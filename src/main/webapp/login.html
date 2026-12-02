@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · WildLife Data Entry System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body data-page="login">
+
+<div class="login">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="logo">TBR</div>
+      <h1>WildLife Data Entry System</h1>
+    </div>
+    <p class="sub">Taman Buaya &amp; Rekreasi Melaka</p>
+
+    <form id="loginForm">
+      <label class="fld"><span>Email or Staff ID</span><input name="identifier" autocomplete="username" required></label>
+      <label class="fld"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+      <div class="err" id="loginErr" role="alert"></div>
+      <button class="btn primary block">Sign in</button>
+    </form>
+  </div>
+</div>
+
+<script src="script.js?v=4"></script>
+</body>
+</html>

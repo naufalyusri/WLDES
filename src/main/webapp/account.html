@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Profile · WildLife Data Entry System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body data-page="account">
+
+<header class="topbar">
+  <div class="brand">
+    <button type="button" id="menuBtn" class="bell" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="logo">TBR</div>
+    <span>WildLife Data Entry System</span>
+  </div>
+  <div class="top-right">
+    <button type="button" id="bellBtn" class="bell" aria-label="Notifications">
+      <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+      <span class="count" id="bellCount" hidden>0</span>
+    </button>
+    <div class="user">
+      <svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>
+      <span id="userName"></span>
+    </div>
+    <button class="signout" type="button" id="signOut">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+      Sign Out
+    </button>
+  </div>
+</header>
+
+<aside class="sidebar">
+  <div class="side-head">
+    <div class="l"><div class="logo">TBR</div>WLDES</div>
+    <button type="button" id="closeMenu" aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+
+<main>
+  <div class="head">
+    <div>
+      <h1>My Profile</h1>
+      <p class="sub" id="sub">View and update your account</p>
+    </div>
+    <div class="head-actions">
+      <button type="button" class="btn gold" id="editBtn">Edit Profile</button>
+      <button type="button" class="btn" id="cancelBtn" hidden>Cancel</button>
+      <button type="submit" class="btn gold" id="saveBtn" form="profileForm" hidden>Save changes</button>
+    </div>
+  </div>
+
+  <section class="card idcard">
+    <div class="avatar" id="avatar"></div>
+    <div>
+      <h2 id="idName"></h2>
+      <div class="idline">
+        <span class="role-tag"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg><span id="idRole"></span></span>
+        <span class="sep">·</span>
+        <span id="idStaff"></span>
+        <span class="badge active">Active</span>
+      </div>
+      <p class="lock-note"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Staff ID, role, supervisor and date joined can only be changed by Admin</p>
+    </div>
+  </section>
+
+  <form id="profileForm" novalidate>
+    <div class="grid2">
+      <section class="sect">
+        <h3>Personal Information</h3>
+        <div class="pf"><label for="staffId">Staff ID <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></label><input id="staffId" readonly></div>
+        <div class="pf"><label for="fullName">Full name</label><input id="fullName" autocomplete="name" readonly></div>
+        <div class="pf"><label for="phone">Phone number</label><input id="phone" type="tel" autocomplete="tel" placeholder="012-3456789" readonly></div>
+        <div class="pf"><label for="email">Email</label><input id="email" type="email" autocomplete="email" readonly></div>
+        <div class="pf"><label for="password">Password</label>
+          <div class="pwrap"><input id="password" type="password" autocomplete="new-password" readonly><button type="button" id="togglePw">Show</button></div>
+          <div class="hint" id="pwHint" hidden>At least 6 characters.</div>
+        </div>
+      </section>
+
+      <section class="sect">
+        <h3>Work Information</h3>
+        <div class="pf"><label for="role">Role <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></label><input id="role" readonly></div>
+        <div class="pf"><label for="supervisorId">Supervisor ID <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></label><input id="supervisorId" readonly><div class="hint" id="supHint"></div></div>
+        <div class="pf"><label for="dateJoined">Date joined <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></label><input id="dateJoined" readonly></div>
+      </section>
+    </div>
+
+    <section class="sect full">
+      <h3>Address</h3>
+      <div class="addr-grid">
+        <div class="pf span3"><label for="street">Street</label><input id="street" autocomplete="address-line1" readonly></div>
+        <div class="pf"><label for="city">City</label><input id="city" autocomplete="address-level2" readonly></div>
+        <div class="pf"><label for="state">State</label>
+          <select id="state" disabled></select>
+        </div>
+        <div class="pf"><label for="postcode">Postcode</label><input id="postcode" inputmode="numeric" maxlength="5" autocomplete="postal-code" readonly></div>
+      </div>
+      <div class="form-err" id="formErr" role="alert"></div>
+    </section>
+  </form>
+</main>
+
+<dialog id="modal"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="script.js?v=4"></script>
+</body>
+</html>
