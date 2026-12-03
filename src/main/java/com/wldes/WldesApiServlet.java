@@ -25,18 +25,18 @@ public class WldesApiServlet extends HttpServlet {
             // 1. USERS
             json.append("\"users\":[");
             try (Statement st = con.createStatement();
-                 ResultSet rs = st.executeQuery("SELECT STAFFID, FULLNAME, EMAIL, PASSWORD, PHONENUM, ROLE, ADDRESS, TO_CHAR(DATEJOINED,'YYYY-MM-DD') AS DJ, SUPERVISORID FROM \"WLDES\".\"USERS\"")) {
+                 ResultSet rs = st.executeQuery("SELECT staffid, fullname, email, password, phonenum, role, address, TO_CHAR(datejoined,'YYYY-MM-DD') AS dj, supervisorid FROM users")) {
                 boolean first = true;
                 while (rs.next()) {
                     if (!first) json.append(",");
                     first = false;
-                    int sup = rs.getInt("SUPERVISORID");
+                    int sup = rs.getInt("supervisorid");
                     String supStr = rs.wasNull() ? "" : String.valueOf(sup);
                     json.append(String.format(
                         "{\"staffID\":\"%d\",\"fullName\":\"%s\",\"email\":\"%s\",\"password\":\"%s\",\"phoneNum\":\"%s\",\"role\":\"%s\",\"address\":{\"street\":\"%s\"},\"dateJoined\":\"%s\",\"supervisorID\":\"%s\"}",
-                        rs.getInt("STAFFID"), esc(rs.getString("FULLNAME")), esc(rs.getString("EMAIL")),
-                        esc(rs.getString("PASSWORD")), esc(rs.getString("PHONENUM")), esc(rs.getString("ROLE")),
-                        esc(rs.getString("ADDRESS")), esc(rs.getString("DJ")), esc(supStr)
+                        rs.getInt("staffid"), esc(rs.getString("fullname")), esc(rs.getString("email")),
+                        esc(rs.getString("password")), esc(rs.getString("phonenum")), esc(rs.getString("role")),
+                        esc(rs.getString("address")), esc(rs.getString("dj")), esc(supStr)
                     ));
                 }
             }
@@ -44,11 +44,11 @@ public class WldesApiServlet extends HttpServlet {
 
             // 2. SPECIES + Subtypes
             json.append("\"species\":[");
-            String spSql = "SELECT s.SPECIESID, s.COMMONNAME, s.SCIENTIFICNAME, s.SPECIESTYPE, r.ISVENOMOUS, m.DIETTYPE, a.CANFLY " +
-                           "FROM \"WLDES\".\"SPECIES\" s " +
-                           "LEFT JOIN \"WLDES\".\"REPTILE\" r ON s.SPECIESID = r.SPECIESID " +
-                           "LEFT JOIN \"WLDES\".\"MAMMAL\" m ON s.SPECIESID = m.SPECIESID " +
-                           "LEFT JOIN \"WLDES\".\"AVIAN\" a ON s.SPECIESID = a.SPECIESID";
+            String spSql = "SELECT s.speciesid, s.commonname, s.scientificname, s.speciestype, r.isvenomous, m.diettype, a.canfly " +
+                           "FROM species s " +
+                           "LEFT JOIN reptile r ON s.speciesid = r.speciesid " +
+                           "LEFT JOIN mammal m ON s.speciesid = m.speciesid " +
+                           "LEFT JOIN avian a ON s.speciesid = a.speciesid";
             try (Statement st = con.createStatement(); ResultSet rs = st.executeQuery(spSql)) {
                 boolean first = true;
                 while (rs.next()) {
@@ -56,9 +56,9 @@ public class WldesApiServlet extends HttpServlet {
                     first = false;
                     json.append(String.format(
                         "{\"speciesID\":\"%d\",\"commonName\":\"%s\",\"scientificName\":\"%s\",\"speciesType\":\"%s\",\"isVenomous\":%b,\"dietType\":\"%s\",\"canFly\":%b}",
-                        rs.getInt("SPECIESID"), esc(rs.getString("COMMONNAME")), esc(rs.getString("SCIENTIFICNAME")),
-                        esc(rs.getString("SPECIESTYPE")), rs.getInt("ISVENOMOUS") == 1,
-                        esc(rs.getString("DIETTYPE")), rs.getInt("CANFLY") == 1
+                        rs.getInt("speciesid"), esc(rs.getString("commonname")), esc(rs.getString("scientificname")),
+                        esc(rs.getString("speciestype")), rs.getInt("isvenomous") == 1,
+                        esc(rs.getString("diettype")), rs.getInt("canfly") == 1
                     ));
                 }
             }
@@ -67,15 +67,15 @@ public class WldesApiServlet extends HttpServlet {
             // 3. DONATORS
             json.append("\"donators\":[");
             try (Statement st = con.createStatement();
-                 ResultSet rs = st.executeQuery("SELECT DONATORID, DONATORNAME, DONATORPHONENO, DONATEREASON FROM \"WLDES\".\"DONATOR\"")) {
+                 ResultSet rs = st.executeQuery("SELECT donatorid, donatorname, donatorphoneno, donatereason FROM donator")) {
                 boolean first = true;
                 while (rs.next()) {
                     if (!first) json.append(",");
                     first = false;
                     json.append(String.format(
                         "{\"donatorID\":\"%d\",\"donatorName\":\"%s\",\"donatorPhoneNo\":\"%s\",\"donateReason\":\"%s\"}",
-                        rs.getInt("DONATORID"), esc(rs.getString("DONATORNAME")),
-                        esc(rs.getString("DONATORPHONENO")), esc(rs.getString("DONATEREASON"))
+                        rs.getInt("donatorid"), esc(rs.getString("donatorname")),
+                        esc(rs.getString("donatorphoneno")), esc(rs.getString("donatereason"))
                     ));
                 }
             }
@@ -83,7 +83,7 @@ public class WldesApiServlet extends HttpServlet {
 
             // 4. ANIMALDATA
             json.append("\"animals\":[");
-            String anSql = "SELECT ANIMALID, SPECIESID, LOCALNAME, GENDER, TO_CHAR(DATEOFBIRTH,'YYYY-MM-DD') AS DOB, TIMEOFBIRTH, MICROCHIPNO, CHARACTERISTIC, INITIALBODYWEIGHT, INITIALBODYLENGTH, CAGE, DONATORID FROM \"WLDES\".\"ANIMALDATA\"";
+            String anSql = "SELECT animalid, speciesid, localname, gender, TO_CHAR(dateofbirth,'YYYY-MM-DD') AS dob, timeofbirth, microchipno, characteristic, initialbodyweight, initialbodylength, cage, donatorid FROM animaldata";
             try (Statement st = con.createStatement(); ResultSet rs = st.executeQuery(anSql)) {
                 boolean first = true;
                 while (rs.next()) {
@@ -91,11 +91,11 @@ public class WldesApiServlet extends HttpServlet {
                     first = false;
                     json.append(String.format(
                         "{\"animalID\":\"%d\",\"speciesID\":\"%d\",\"localName\":\"%s\",\"gender\":\"%s\",\"dateOfBirth\":\"%s\",\"timeOfBirth\":\"%s\",\"microchipNo\":\"%s\",\"characteristic\":\"%s\",\"initialBodyWeight\":\"%s\",\"initialBodyLength\":\"%s\",\"cage\":\"%s\",\"donatorID\":\"%s\"}",
-                        rs.getInt("ANIMALID"), rs.getInt("SPECIESID"), esc(rs.getString("LOCALNAME")),
-                        esc(rs.getString("GENDER")), esc(rs.getString("DOB")), esc(rs.getString("TIMEOFBIRTH")),
-                        esc(rs.getString("MICROCHIPNO")), esc(rs.getString("CHARACTERISTIC")),
-                        esc(rs.getString("INITIALBODYWEIGHT")), esc(rs.getString("INITIALBODYLENGTH")),
-                        esc(rs.getString("CAGE")), esc(rs.getString("DONATORID"))
+                        rs.getInt("animalid"), rs.getInt("speciesid"), esc(rs.getString("localname")),
+                        esc(rs.getString("gender")), esc(rs.getString("dob")), esc(rs.getString("timeofbirth")),
+                        esc(rs.getString("microchipno")), esc(rs.getString("characteristic")),
+                        esc(rs.getString("initialbodyweight")), esc(rs.getString("initialbodylength")),
+                        esc(rs.getString("cage")), esc(rs.getString("donatorid"))
                     ));
                 }
             }
@@ -103,7 +103,7 @@ public class WldesApiServlet extends HttpServlet {
 
             // 5. ANIMALSTATUS
             json.append("\"statuses\":[");
-            String stSql = "SELECT STATUSID, ANIMALID, STATUSREPORT, MARKINGNO, TO_CHAR(\"date\",'YYYY-MM-DD') AS RDATE, \"time\" AS RTIME, LOCATION, REPORTNOTES, WITNESS1, WITNESS2, REPORTEDBY, CHECKEDBY, APPROVEDBY FROM \"WLDES\".\"ANIMALSTATUS\"";
+            String stSql = "SELECT statusid, animalid, statusreport, markingno, TO_CHAR(\"date\",'YYYY-MM-DD') AS rdate, \"time\" AS rtime, location, reportnotes, witness1, witness2, reportedby, checkedby, approvedby FROM animalstatus";
             try (Statement st = con.createStatement(); ResultSet rs = st.executeQuery(stSql)) {
                 boolean first = true;
                 while (rs.next()) {
@@ -111,11 +111,11 @@ public class WldesApiServlet extends HttpServlet {
                     first = false;
                     json.append(String.format(
                         "{\"statusID\":\"%d\",\"animalID\":\"%d\",\"statusReport\":\"%s\",\"markingNo\":\"%s\",\"date\":\"%s\",\"time\":\"%s\",\"location\":\"%s\",\"reportNotes\":\"%s\",\"witness1\":\"%s\",\"witness2\":\"%s\",\"reportedBy\":\"%s\",\"checkedBy\":\"%s\",\"approvedBy\":\"%s\"}",
-                        rs.getInt("STATUSID"), rs.getInt("ANIMALID"), esc(rs.getString("STATUSREPORT")),
-                        esc(rs.getString("MARKINGNO")), esc(rs.getString("RDATE")), esc(rs.getString("RTIME")),
-                        esc(rs.getString("LOCATION")), esc(rs.getString("REPORTNOTES")),
-                        esc(rs.getString("WITNESS1")), esc(rs.getString("WITNESS2")),
-                        esc(rs.getString("REPORTEDBY")), esc(rs.getString("CHECKEDBY")), esc(rs.getString("APPROVEDBY"))
+                        rs.getInt("statusid"), rs.getInt("animalid"), esc(rs.getString("statusreport")),
+                        esc(rs.getString("markingno")), esc(rs.getString("rdate")), esc(rs.getString("rtime")),
+                        esc(rs.getString("location")), esc(rs.getString("reportnotes")),
+                        esc(rs.getString("witness1")), esc(rs.getString("witness2")),
+                        esc(rs.getString("reportedby")), esc(rs.getString("checkedby")), esc(rs.getString("approvedby"))
                     ));
                 }
             }
@@ -138,13 +138,13 @@ public class WldesApiServlet extends HttpServlet {
             if ("animal-save".equals(action)) {
                 String id = req.getParameter("animalID");
                 if (id == null || id.isEmpty()) {
-                    String sql = "INSERT INTO \"WLDES\".\"ANIMALDATA\" (ANIMALID, SPECIESID, LOCALNAME, GENDER, DATEOFBIRTH, TIMEOFBIRTH, MICROCHIPNO, CHARACTERISTIC, INITIALBODYWEIGHT, INITIALBODYLENGTH, CAGE, DONATORID) VALUES (\"WLDES\".\"SEQ_ANIMAL\".NEXTVAL, ?, ?, ?, TO_DATE(?, 'YYYY-MM-DD'), ?, ?, ?, ?, ?, ?, ?)";
+                    String sql = "INSERT INTO animaldata (animalid, speciesid, localname, gender, dateofbirth, timeofbirth, microchipno, characteristic, initialbodyweight, initialbodylength, cage, donatorid) VALUES (nextval('seq_animal'), ?, ?, ?, TO_DATE(NULLIF(?, ''), 'YYYY-MM-DD'), ?, ?, ?, ?, ?, ?, ?)";
                     try (PreparedStatement ps = con.prepareStatement(sql)) {
                         bindAnimal(ps, req);
                         ps.executeUpdate();
                     }
                 } else {
-                    String sql = "UPDATE \"WLDES\".\"ANIMALDATA\" SET SPECIESID=?, LOCALNAME=?, GENDER=?, DATEOFBIRTH=TO_DATE(?, 'YYYY-MM-DD'), TIMEOFBIRTH=?, MICROCHIPNO=?, CHARACTERISTIC=?, INITIALBODYWEIGHT=?, INITIALBODYLENGTH=?, CAGE=?, DONATORID=? WHERE ANIMALID=?";
+                    String sql = "UPDATE animaldata SET speciesid=?, localname=?, gender=?, dateofbirth=TO_DATE(NULLIF(?, ''), 'YYYY-MM-DD'), timeofbirth=?, microchipno=?, characteristic=?, initialbodyweight=?, initialbodylength=?, cage=?, donatorid=? WHERE animalid=?";
                     try (PreparedStatement ps = con.prepareStatement(sql)) {
                         bindAnimal(ps, req);
                         ps.setInt(12, Integer.parseInt(id));
@@ -154,13 +154,13 @@ public class WldesApiServlet extends HttpServlet {
             } else if ("status-save".equals(action)) {
                 String id = req.getParameter("statusID");
                 if (id == null || id.isEmpty()) {
-                    String sql = "INSERT INTO \"WLDES\".\"ANIMALSTATUS\" (STATUSID, ANIMALID, STATUSREPORT, MARKINGNO, \"date\", \"time\", LOCATION, REPORTNOTES, WITNESS1, WITNESS2, REPORTEDBY, CHECKEDBY, APPROVEDBY) VALUES (\"WLDES\".\"SEQ_STATUS\".NEXTVAL, ?, ?, ?, TO_DATE(?, 'YYYY-MM-DD'), ?, ?, ?, ?, ?, ?, ?, ?)";
+                    String sql = "INSERT INTO animalstatus (statusid, animalid, statusreport, markingno, \"date\", \"time\", location, reportnotes, witness1, witness2, reportedby, checkedby, approvedby) VALUES (nextval('seq_status'), ?, ?, ?, TO_DATE(NULLIF(?, ''), 'YYYY-MM-DD'), ?, ?, ?, ?, ?, ?, ?, ?)";
                     try (PreparedStatement ps = con.prepareStatement(sql)) {
                         bindStatus(ps, req);
                         ps.executeUpdate();
                     }
                 } else {
-                    String sql = "UPDATE \"WLDES\".\"ANIMALSTATUS\" SET ANIMALID=?, STATUSREPORT=?, MARKINGNO=?, \"date\"=TO_DATE(?, 'YYYY-MM-DD'), \"time\"=?, LOCATION=?, REPORTNOTES=?, WITNESS1=?, WITNESS2=?, REPORTEDBY=?, CHECKEDBY=?, APPROVEDBY=? WHERE STATUSID=?";
+                    String sql = "UPDATE animalstatus SET animalid=?, statusreport=?, markingno=?, \"date\"=TO_DATE(NULLIF(?, ''), 'YYYY-MM-DD'), \"time\"=?, location=?, reportnotes=?, witness1=?, witness2=?, reportedby=?, checkedby=?, approvedby=? WHERE statusid=?";
                     try (PreparedStatement ps = con.prepareStatement(sql)) {
                         bindStatus(ps, req);
                         ps.setInt(13, Integer.parseInt(id));
@@ -168,7 +168,7 @@ public class WldesApiServlet extends HttpServlet {
                     }
                 }
             } else if ("status-del".equals(action)) {
-                try (PreparedStatement ps = con.prepareStatement("DELETE FROM \"WLDES\".\"ANIMALSTATUS\" WHERE STATUSID=?")) {
+                try (PreparedStatement ps = con.prepareStatement("DELETE FROM animalstatus WHERE statusid=?")) {
                     ps.setInt(1, Integer.parseInt(req.getParameter("statusID")));
                     ps.executeUpdate();
                 }
@@ -176,11 +176,11 @@ public class WldesApiServlet extends HttpServlet {
                 con.setAutoCommit(false);
                 int newId = 0;
                 try (Statement st = con.createStatement();
-                     ResultSet rs = st.executeQuery("SELECT \"WLDES\".\"SEQ_SPECIES\".NEXTVAL FROM DUAL")) {
+                     ResultSet rs = st.executeQuery("SELECT nextval('seq_species')")) {
                     if (rs.next()) newId = rs.getInt(1);
                 }
                 String type = req.getParameter("speciesType");
-                try (PreparedStatement ps = con.prepareStatement("INSERT INTO \"WLDES\".\"SPECIES\" (SPECIESID, COMMONNAME, SCIENTIFICNAME, SPECIESTYPE) VALUES (?, ?, ?, ?)")) {
+                try (PreparedStatement ps = con.prepareStatement("INSERT INTO species (speciesid, commonname, scientificname, speciestype) VALUES (?, ?, ?, ?)")) {
                     ps.setInt(1, newId);
                     ps.setString(2, req.getParameter("commonName"));
                     ps.setString(3, req.getParameter("scientificName"));
@@ -188,19 +188,19 @@ public class WldesApiServlet extends HttpServlet {
                     ps.executeUpdate();
                 }
                 if ("Reptile".equals(type)) {
-                    try (PreparedStatement ps = con.prepareStatement("INSERT INTO \"WLDES\".\"REPTILE\" (SPECIESID, ISVENOMOUS) VALUES (?, ?)")) {
+                    try (PreparedStatement ps = con.prepareStatement("INSERT INTO reptile (speciesid, isvenomous) VALUES (?, ?)")) {
                         ps.setInt(1, newId);
                         ps.setInt(2, "yes".equals(req.getParameter("isVenomous")) ? 1 : 0);
                         ps.executeUpdate();
                     }
                 } else if ("Mammal".equals(type)) {
-                    try (PreparedStatement ps = con.prepareStatement("INSERT INTO \"WLDES\".\"MAMMAL\" (SPECIESID, DIETTYPE) VALUES (?, ?)")) {
+                    try (PreparedStatement ps = con.prepareStatement("INSERT INTO mammal (speciesid, diettype) VALUES (?, ?)")) {
                         ps.setInt(1, newId);
                         ps.setString(2, req.getParameter("dietType"));
                         ps.executeUpdate();
                     }
                 } else if ("Avian".equals(type)) {
-                    try (PreparedStatement ps = con.prepareStatement("INSERT INTO \"WLDES\".\"AVIAN\" (SPECIESID, CANFLY) VALUES (?, ?)")) {
+                    try (PreparedStatement ps = con.prepareStatement("INSERT INTO avian (speciesid, canfly) VALUES (?, ?)")) {
                         ps.setInt(1, newId);
                         ps.setInt(2, "yes".equals(req.getParameter("canFly")) ? 1 : 0);
                         ps.executeUpdate();
@@ -210,14 +210,14 @@ public class WldesApiServlet extends HttpServlet {
             } else if ("donator-save".equals(action)) {
                 String id = req.getParameter("donatorID");
                 if (id == null || id.isEmpty()) {
-                    try (PreparedStatement ps = con.prepareStatement("INSERT INTO \"WLDES\".\"DONATOR\" (DONATORID, DONATORNAME, DONATORPHONENO, DONATEREASON) VALUES (\"WLDES\".\"SEQ_DONATOR\".NEXTVAL, ?, ?, ?)")) {
+                    try (PreparedStatement ps = con.prepareStatement("INSERT INTO donator (donatorid, donatorname, donatorphoneno, donatereason) VALUES (nextval('seq_donator'), ?, ?, ?)")) {
                         ps.setString(1, req.getParameter("donatorName"));
                         ps.setString(2, req.getParameter("donatorPhoneNo"));
                         ps.setString(3, req.getParameter("donateReason"));
                         ps.executeUpdate();
                     }
                 } else {
-                    try (PreparedStatement ps = con.prepareStatement("UPDATE \"WLDES\".\"DONATOR\" SET DONATORNAME=?, DONATORPHONENO=?, DONATEREASON=? WHERE DONATORID=?")) {
+                    try (PreparedStatement ps = con.prepareStatement("UPDATE donator SET donatorname=?, donatorphoneno=?, donatereason=? WHERE donatorid=?")) {
                         ps.setString(1, req.getParameter("donatorName"));
                         ps.setString(2, req.getParameter("donatorPhoneNo"));
                         ps.setString(3, req.getParameter("donateReason"));
@@ -226,7 +226,7 @@ public class WldesApiServlet extends HttpServlet {
                     }
                 }
             } else if ("emp-create".equals(action)) {
-                String sql = "INSERT INTO \"WLDES\".\"USERS\" (STAFFID, FULLNAME, EMAIL, PASSWORD, PHONENUM, ROLE, DATEJOINED, SUPERVISORID) VALUES (\"WLDES\".\"SEQ_USERS\".NEXTVAL, ?, ?, ?, ?, ?, SYSDATE, ?)";
+                String sql = "INSERT INTO users (staffid, fullname, email, password, phonenum, role, datejoined, supervisorid) VALUES (nextval('seq_users'), ?, ?, ?, ?, ?, CURRENT_DATE, ?)";
                 try (PreparedStatement ps = con.prepareStatement(sql)) {
                     ps.setString(1, req.getParameter("fullName"));
                     ps.setString(2, req.getParameter("email"));
@@ -234,12 +234,12 @@ public class WldesApiServlet extends HttpServlet {
                     ps.setString(4, req.getParameter("phoneNum"));
                     ps.setString(5, req.getParameter("role"));
                     String sup = req.getParameter("supervisorID");
-                    if (sup == null || sup.isEmpty()) ps.setNull(6, Types.NUMERIC);
+                    if (sup == null || sup.isEmpty()) ps.setNull(6, Types.INTEGER);
                     else ps.setInt(6, Integer.parseInt(sup));
                     ps.executeUpdate();
                 }
             } else if ("profile-update".equals(action)) {
-                String sql = "UPDATE \"WLDES\".\"USERS\" SET FULLNAME=?, PHONENUM=?, EMAIL=?, PASSWORD=?, ADDRESS=? WHERE STAFFID=?";
+                String sql = "UPDATE users SET fullname=?, phonenum=?, email=?, password=?, address=? WHERE staffid=?";
                 try (PreparedStatement ps = con.prepareStatement(sql)) {
                     ps.setString(1, req.getParameter("fullName"));
                     ps.setString(2, req.getParameter("phoneNum"));
@@ -265,7 +265,7 @@ public class WldesApiServlet extends HttpServlet {
         if (dob == null || dob.isEmpty()) ps.setNull(4, Types.VARCHAR); else ps.setString(4, dob);
         ps.setString(5, req.getParameter("timeOfBirth"));
         String mc = req.getParameter("microchipNo");
-        if (mc == null || mc.isEmpty()) ps.setNull(6, Types.NUMERIC); else ps.setLong(6, Long.parseLong(mc));
+        if (mc == null || mc.isEmpty()) ps.setNull(6, Types.BIGINT); else ps.setLong(6, Long.parseLong(mc));
         ps.setString(7, req.getParameter("characteristic"));
         String wt = req.getParameter("initialBodyWeight");
         if (wt == null || wt.isEmpty()) ps.setNull(8, Types.NUMERIC); else ps.setDouble(8, Double.parseDouble(wt));
@@ -273,7 +273,7 @@ public class WldesApiServlet extends HttpServlet {
         if (ln == null || ln.isEmpty()) ps.setNull(9, Types.NUMERIC); else ps.setDouble(9, Double.parseDouble(ln));
         ps.setString(10, req.getParameter("cage"));
         String dn = req.getParameter("donatorID");
-        if (dn == null || dn.isEmpty()) ps.setNull(11, Types.NUMERIC); else ps.setInt(11, Integer.parseInt(dn));
+        if (dn == null || dn.isEmpty()) ps.setNull(11, Types.INTEGER); else ps.setInt(11, Integer.parseInt(dn));
     }
 
     private void bindStatus(PreparedStatement ps, HttpServletRequest req) throws SQLException {
