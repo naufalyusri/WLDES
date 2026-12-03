@@ -292,7 +292,11 @@ function initShell() {
   });
   $('#menuBtn').addEventListener('click', () => document.body.classList.add('nav-open'));
   $('#closeMenu').addEventListener('click', () => document.body.classList.remove('nav-open'));
-  $('#signOut').addEventListener('click', () => { localStorage.removeItem(SKEY); location.href = 'login.html'; });
+  $('#signOut')?.addEventListener('click', () => {
+      sessionStorage.removeItem(SKEY);
+      localStorage.removeItem(SKEY);
+      location.replace('login.html');
+    });
   $('#bellBtn').addEventListener('click', () => {
     const mine = db.notifications.filter(n => n.staffID === me.staffID).reverse();
     openInfo('Notifications', mine.length
@@ -306,18 +310,19 @@ function initShell() {
 /* =====================================================================
    login.html
    ===================================================================== */
-function initLogin() {
-  if (userBy(localStorage.getItem(SKEY))) { location.replace('index.html'); return; }
-  $('#loginForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.target));
-    const id = f.identifier.trim().toLowerCase();
-    const u = db.users.find(x => (x.email.toLowerCase() === id || x.staffID.toLowerCase() === id) && x.password === f.password);
-    if (!u) { $('#loginErr').textContent = 'Wrong email / staff ID or password.'; return; }
-    localStorage.setItem(SKEY, u.staffID);
-    location.href = 'index.html';
-  });
-}
+   function initLogin() {
+     localStorage.removeItem(SKEY); // clears any old sticky session
+     if (userBy(sessionStorage.getItem(SKEY))) { location.replace('index.html'); return; }
+     $('#loginForm').addEventListener('submit', e => {
+       e.preventDefault();
+       const f = Object.fromEntries(new FormData(e.target));
+       const id = f.identifier.trim().toLowerCase();
+       const u = db.users.find(x => (x.email.toLowerCase() === id || x.staffID.toLowerCase() === id) && x.password === f.password);
+       if (!u) { $('#loginErr').textContent = 'Wrong email / staff ID or password.'; return; }
+       sessionStorage.setItem(SKEY, u.staffID);
+       location.href = 'index.html';
+     });
+   }
 
 /* =====================================================================
    Pages
@@ -771,7 +776,8 @@ syncFromOracle();
 if (page === 'login') {
   initLogin();
 } else {
-  me = userBy(localStorage.getItem(SKEY));
+  localStorage.removeItem(SKEY); // ensures old localStorage login is ignored
+  me = userBy(sessionStorage.getItem(SKEY));
   if (!me) { location.replace('login.html'); return; }
   initShell();
   if (page === 'account') initAccount(); else initPage();
